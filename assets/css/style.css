@@ -173,8 +173,8 @@ button {
 .step-link {
   position: absolute;
   top: 27px;
-  left: 50%;
-  width: 100%;
+  left: calc(50% + 26px);
+  width: calc(100% - 52px);
   height: 2px;
   background: #1c2740;
   border-radius: 2px;
@@ -364,7 +364,7 @@ button {
   outline-offset: 2px;
 }
 
-.pay-option.selected {
+.pay-option:has(input:checked) {
   border-color: rgba(124, 120, 248, 0.85);
   background:
     linear-gradient(to left, rgba(99, 102, 241, 0.30), rgba(99, 102, 241, 0.12) 55%, rgba(99, 102, 241, 0.20)),
@@ -391,7 +391,7 @@ button {
   height: 22px;
 }
 
-.pay-option.selected .pay-icon {
+.pay-option:has(input:checked) .pay-icon {
   background: rgba(129, 140, 248, 0.18);
   border-color: rgba(129, 140, 248, 0.42);
   color: #c7d2fe;
@@ -482,13 +482,13 @@ button {
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.pay-option.selected .radio-visual {
+.pay-option:has(input:checked) .radio-visual {
   border-color: var(--accent-text);
   box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.16),
               0 0 16px rgba(129, 140, 248, 0.45);
 }
 
-.pay-option.selected .radio-dot {
+.pay-option:has(input:checked) .radio-dot {
   transform: scale(1);
 }
 
