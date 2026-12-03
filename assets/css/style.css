@@ -148,9 +148,50 @@ button {
 }
 
 .subtitle {
-  margin-top: 4px;
+  margin-top: 10px;
   font-size: 14px;
   color: var(--muted-foreground);
+}
+
+/* ---------- خط جداکننده زیر عنوان (کامپوننت Separator در سبک shadcn) ---------- */
+/* آناتومی shadcn: track با bg-border و ارتفاع ۱px، fill گرادیانی accent که با GSAP رسم می‌شود */
+.separator {
+  position: relative;
+  display: block;
+  height: 1px;
+  background: var(--border);
+  border-radius: 9999px;
+}
+
+.separator-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(to left, var(--accent-soft), var(--accent) 45%, rgba(99, 102, 241, 0.35));
+  transform: scaleX(1);
+  transform-origin: right center;
+}
+
+.separator-dot {
+  position: absolute;
+  top: calc(50% - 2.5px);
+  inset-inline-end: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--accent-text);
+  box-shadow: 0 0 10px rgba(129, 140, 248, 0.8);
+}
+
+/* حالت وسط‌چین (زیر عنوان اصلی سربرگ و عنوان اورلی) */
+.separator--center {
+  width: 96px;
+  margin: 12px auto 0;
+}
+
+.separator--sm {
+  width: 64px;
+  margin-top: 8px;
 }
 
 /* ---------- نوار مراحل (Stepper) ---------- */
@@ -272,7 +313,12 @@ button {
 .card-title {
   font-size: 17px;
   font-weight: 700;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
+}
+
+/* خط زیر عنوان کارت: تمام‌عرض، با فاصله‌ی پایین تا محتوای کارت */
+.card .separator {
+  margin-bottom: 16px;
 }
 
 /* ---------- خلاصه سفارش ---------- */
@@ -641,7 +687,10 @@ button {
 .success-card h3 {
   font-size: 17px;
   font-weight: 700;
-  margin-bottom: 4px;
+}
+
+.success-card .separator {
+  margin-bottom: 10px;
 }
 
 .success-card p {

@@ -54,9 +54,21 @@
   /* ---------- تایم‌لاین ورود صفحه ---------- */
   const tl = gsap.timeline({ delay: 0.1 });
 
-  tl.from('.site-header > *', {
+  tl.from('.site-header .title, .site-header .subtitle', {
     y: 26, autoAlpha: 0, duration: 0.7, stagger: 0.12,
   })
+    /* رسم خط زیر عنوان سربرگ (از راست، در RTL) + ظاهر شدن نقطه‌ی انتهای خط */
+    .fromTo('.site-header .separator-fill', {
+      scaleX: 0,
+    }, {
+      scaleX: 1, duration: 0.65, ease: 'power3.inOut',
+      transformOrigin: 'right center',
+    }, 0.35)
+    .fromTo('.site-header .separator-dot', {
+      scale: 0, autoAlpha: 0,
+    }, {
+      scale: 1, autoAlpha: 1, duration: 0.45, ease: 'back.out(2.2)',
+    }, 0.85)
     .from('.step-node, .step-label', {
       y: 20, autoAlpha: 0, duration: 0.55, stagger: 0.09, ease: 'back.out(1.6)',
     }, 0.2)
@@ -70,12 +82,24 @@
     .from('.card', {
       y: 36, autoAlpha: 0, duration: 0.75, stagger: 0.16,
     }, 0.55)
+    /* رسم خط زیر عنوان هر کارت (از راست، در RTL) + نقطه‌ی انتهای خط */
+    .fromTo('.card .separator-fill', {
+      scaleX: 0,
+    }, {
+      scaleX: 1, duration: 0.6, stagger: 0.18, ease: 'power3.inOut',
+      transformOrigin: 'right center',
+    }, 0.95)
+    .fromTo('.card .separator-dot', {
+      scale: 0, autoAlpha: 0,
+    }, {
+      scale: 1, autoAlpha: 1, duration: 0.4, stagger: 0.18, ease: 'back.out(2.2)',
+    }, 1.35)
     .from('.pay-option', {
       y: 22, autoAlpha: 0, duration: 0.55, stagger: 0.09,
-    }, 0.8)
+    }, 1.05)
     .from('.pay-btn-wrap', {
       y: 26, autoAlpha: 0, duration: 0.6,
-    }, 1.15);
+    }, 1.5);
 
   /* ---------- شمارش مبالغ ---------- */
   $$('[data-count]').forEach((el, i) => {
@@ -173,6 +197,17 @@
       )
       .to(checkCircle, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, '-=0.15')
       .to(checkMark, { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out' }, '-=0.15')
+      /* رسم خط زیر عنوان اورلی (از راست، در RTL) + نقطه‌ی انتهای خط */
+      .fromTo('.success-card .separator-fill',
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.5, ease: 'power3.inOut', transformOrigin: 'right center' },
+        '-=0.1'
+      )
+      .fromTo('.success-card .separator-dot',
+        { scale: 0, autoAlpha: 0 },
+        { scale: 1, autoAlpha: 1, duration: 0.4, ease: 'back.out(2.2)' },
+        '-=0.15'
+      )
       .add(spawnParticles);
 
     closeBtn.focus();
