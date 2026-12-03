@@ -1,0 +1,202 @@
+/* ==========================================================================
+   صفحه پرداخت — انیمیشن‌ها و تعاملات با GSAP
+   ========================================================================== */
+(() => {
+  'use strict';
+
+  const $  = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+  /* اعداد فارسی با جداکننده‌ی هزارگان */
+  const faDigits = (n) => Math.round(n).toLocaleString('fa-IR');
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasGsap = typeof window.gsap !== 'undefined';
+
+  /* ---------- مقداردهی مبالغ (حتی بدون JS هم مقادیر درست در HTML هستند) ---------- */
+  $$('[data-count]').forEach((el) => {
+    el.textContent = faDigits(Number(el.dataset.count));
+  });
+
+  /* اگر GSAP در دسترس نیست یا کاربر کاهش انیمیشن را ترجیح می‌دهد: حالت نهایی ثابت */
+  if (!hasGsap || prefersReduced) return;
+
+  gsap.defaults({ ease: 'power3.out' });
+
+  /* ---------- اورب‌های پس‌زمینه: شنور آرام و بی‌پایان ---------- */
+  gsap.to('.orb-1', {
+    x: 70, y: 50, scale: 1.15,
+    duration: 16, yoyo: true, repeat: -1, ease: 'sine.inOut',
+  });
+  gsap.to('.orb-2', {
+    x: -60, y: -40, scale: 1.1,
+    duration: 20, yoyo: true, repeat: -1, ease: 'sine.inOut',
+  });
+
+  /* ---------- تایم‌لاین ورود صفحه ---------- */
+  const tl = gsap.timeline({ delay: 0.1 });
+
+  tl.from('.site-header > *', {
+    y: 26, autoAlpha: 0, duration: 0.7, stagger: 0.12,
+  })
+    .from('.step', {
+      y: 20, autoAlpha: 0, duration: 0.55, stagger: 0.09, ease: 'back.out(1.6)',
+    }, 0.2)
+    /* پر شدن تدریجی خط مراحلِ انجام‌شده (از راست، در RTL) */
+    .fromTo('.step.done .step-link-fill, .step.active .step-link-fill', {
+      scaleX: 0,
+    }, {
+      scaleX: 1, duration: 0.55, stagger: 0.14, ease: 'power2.inOut',
+      transformOrigin: 'right center',
+    }, 0.45)
+    .from('.card', {
+      y: 36, autoAlpha: 0, duration: 0.75, stagger: 0.16,
+    }, 0.55)
+    .from('.pay-option', {
+      y: 22, autoAlpha: 0, duration: 0.55, stagger: 0.09,
+    }, 0.8)
+    .from('.pay-btn-wrap', {
+      y: 26, autoAlpha: 0, duration: 0.6,
+    }, 1.15);
+
+  /* ---------- شمارش مبالغ ---------- */
+  $$('[data-count]').forEach((el, i) => {
+    const target = Number(el.dataset.count);
+    const state = { v: 0 };
+    gsap.to(state, {
+      v: target,
+      duration: 1.5,
+      delay: 0.7 + i * 0.1,
+      ease: 'power2.out',
+      onUpdate: () => { el.textContent = faDigits(state.v); },
+    });
+  });
+
+  /* ---------- نبض مرحله‌ی فعال ---------- */
+  const activeCircle = $('.step.active .step-circle');
+  if (activeCircle) {
+    gsap.to(activeCircle, {
+      boxShadow: '0 0 0 10px rgba(99,102,241,.08), 0 12px 40px rgba(99,102,241,.6)',
+      duration: 1.5,
+      delay: 1.8,
+      yoyo: true,
+      repeat: -1,
+      ease: 'sine.inOut',
+    });
+  }
+
+  /* ---------- انتخاب روش پرداخت ---------- */
+  const radios = $$('input[name="pay-method"]');
+
+  radios.forEach((input) => {
+    input.addEventListener('change', () => {
+      const option = input.closest('.pay-option');
+      $$('.pay-option').forEach((o) => o.classList.toggle('selected', o === option));
+
+      /* جهش الاستیک کارت + پرش نقطه‌ی رادیو */
+      gsap.fromTo(option,
+        { scale: 0.975 },
+        { scale: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.5)' }
+      );
+      gsap.fromTo($('.radio-dot', option),
+        { scale: 0 },
+        { scale: 1, duration: 0.55, ease: 'back.out(3)' }
+      );
+    });
+  });
+
+  /* ---------- درخشش آرام دکمه پرداخت ---------- */
+  const payBtn = $('#payBtn');
+  gsap.to(payBtn, {
+    boxShadow: '0 18px 46px -8px rgba(99,102,241,.75), inset 0 1px 0 rgba(255,255,255,.22)',
+    duration: 1.8,
+    delay: 2,
+    yoyo: true,
+    repeat: -1,
+    ease: 'sine.inOut',
+  });
+
+  /* ---------- کلیک روی پرداخت ---------- */
+  payBtn.addEventListener('click', () => {
+    if (payBtn.classList.contains('loading')) return;
+    payBtn.classList.add('loading');
+    gsap.fromTo(payBtn, { scale: 0.96 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1.2, 0.45)' });
+    window.setTimeout(showSuccess, 1300);
+  });
+
+  /* ---------- اورلی موفقیت ---------- */
+  const overlay  = $('#overlay');
+  const closeBtn = $('#closeOverlay');
+  const checkCircle = $('.check-circle', overlay);
+  const checkMark   = $('.check-mark', overlay);
+
+  function spawnParticles() {
+    const holder = $('.particles', overlay);
+    holder.innerHTML = '';
+    const colors = ['#818cf8', '#a5b4fc', '#6366f1', '#c7d2fe', '#4f46e5'];
+
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement('span');
+      p.style.background = colors[i % colors.length];
+      holder.appendChild(p);
+
+      const angle = (i / 16) * Math.PI * 2 + Math.random() * 0.4;
+      const dist  = 60 + Math.random() * 70;
+
+      gsap.fromTo(p,
+        { x: 0, y: 0, scale: 1, autoAlpha: 1 },
+        {
+          x: Math.cos(angle) * dist,
+          y: Math.sin(angle) * dist - 18,
+          scale: 0.2,
+          autoAlpha: 0,
+          duration: 1 + Math.random() * 0.6,
+          delay: 0.05 + Math.random() * 0.1,
+          ease: 'power2.out',
+        }
+      );
+    }
+  }
+
+  function showSuccess() {
+    payBtn.classList.remove('loading');
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    /* بازنشانی حالت анимیشن برای نمایش‌های بعدی */
+    gsap.set(checkCircle, { strokeDashoffset: 151 });
+    gsap.set(checkMark, { strokeDashoffset: 36 });
+
+    gsap.timeline()
+      .fromTo(overlay, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 })
+      .fromTo('.success-card',
+        { y: 30, scale: 0.85, autoAlpha: 0 },
+        { y: 0, scale: 1, autoAlpha: 1, duration: 0.55, ease: 'back.out(1.6)' }
+      )
+      .to(checkCircle, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, '-=0.15')
+      .to(checkMark, { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out' }, '-=0.15')
+      .add(spawnParticles);
+
+    closeBtn.focus();
+  }
+
+  function hideSuccess() {
+    if (overlay.hidden) return;
+    gsap.to('.success-card', { y: 20, scale: 0.9, autoAlpha: 0, duration: 0.3, ease: 'power2.in' });
+    gsap.to(overlay, {
+      autoAlpha: 0,
+      duration: 0.3,
+      delay: 0.08,
+      onComplete: () => {
+        overlay.hidden = true;
+        document.body.style.overflow = '';
+        gsap.set([overlay, $('.success-card', overlay)], { clearProps: 'all' });
+        payBtn.focus();
+      },
+    });
+  }
+
+  closeBtn.addEventListener('click', hideSuccess);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) hideSuccess(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideSuccess(); });
+})();
