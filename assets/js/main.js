@@ -18,6 +18,24 @@
     el.textContent = faDigits(Number(el.dataset.count));
   });
 
+  /* وضعیت انتخاب مستقل از بارگذاری کتابخانه‌ی انیمیشن است. */
+  const radios = $$('input[name="pay-method"]');
+  const syncSelection = () => {
+    radios.forEach((input) => {
+      input.closest('.pay-option').classList.toggle('selected', input.checked);
+    });
+  };
+  radios.forEach((input) => input.addEventListener('change', () => {
+    syncSelection();
+    if (!hasGsap || prefersReduced) return;
+    const option = input.closest('.pay-option');
+    gsap.fromTo(option,
+      { scale: 0.975 },
+      { scale: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.5)', overwrite: true }
+    );
+  }));
+  syncSelection();
+
   /* اگر GSAP در دسترس نیست یا کاربر کاهش انیمیشن را ترجیح می‌دهد: حالت نهایی ثابت */
   if (!hasGsap || prefersReduced) return;
 
@@ -39,7 +57,7 @@
   tl.from('.site-header > *', {
     y: 26, autoAlpha: 0, duration: 0.7, stagger: 0.12,
   })
-    .from('.step', {
+    .from('.step-node, .step-label', {
       y: 20, autoAlpha: 0, duration: 0.55, stagger: 0.09, ease: 'back.out(1.6)',
     }, 0.2)
     /* پر شدن تدریجی خط مراحلِ انجام‌شده (از راست، در RTL) */
@@ -84,26 +102,6 @@
       ease: 'sine.inOut',
     });
   }
-
-  /* ---------- انتخاب روش پرداخت ---------- */
-  const radios = $$('input[name="pay-method"]');
-
-  radios.forEach((input) => {
-    input.addEventListener('change', () => {
-      const option = input.closest('.pay-option');
-      $$('.pay-option').forEach((o) => o.classList.toggle('selected', o === option));
-
-      /* جهش الاستیک کارت + پرش نقطه‌ی رادیو */
-      gsap.fromTo(option,
-        { scale: 0.975 },
-        { scale: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.5)' }
-      );
-      gsap.fromTo($('.radio-dot', option),
-        { scale: 0 },
-        { scale: 1, duration: 0.55, ease: 'back.out(3)' }
-      );
-    });
-  });
 
   /* ---------- درخشش آرام دکمه پرداخت ---------- */
   const payBtn = $('#payBtn');
