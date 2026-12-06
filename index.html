@@ -41,28 +41,42 @@
       <p class="subtitle">روش پرداخت خود را انتخاب کنید.</p>
     </header>
 
-    <!-- نوار مراحل -->
+    <!-- نوار مراحل (راست‌به‌چپ) — ساختار و رفتار عیناً از pay-cloth3
+         مرحله‌های انجام‌شده کلیک‌پذیرند و به صفحهٔ قبل برمی‌گردند.
+         برای هر مرحله می‌توانید آدرس صفحهٔ مربوطه را در data-step-url بگذارید
+         (مثلاً data-step-url="cart.html" / "checkout.html")؛
+         اگر خالی بماند، دکمه با تاریخچهٔ مرورگر به صفحهٔ قبلی برمی‌گردد. -->
     <nav class="stepper" aria-label="مراحل خرید">
-      <ol>
-        <li class="step done">
+      <ol class="stepper__list">
+        <li class="step is-done" data-step="1">
           <span class="step-link" aria-hidden="true"><span class="step-link-fill"></span></span>
-          <span class="step-node"><span class="step-circle">۱</span></span>
-          <span class="step-label">سبد خرید</span>
+          <button class="step-target" type="button" data-step-target="1" data-step-url="" aria-label="بازگشت به مرحلهٔ سبد خرید">
+            <span class="step-node"><span class="step-circle">۱</span></span>
+            <span class="step-label">سبد خرید</span>
+          </button>
         </li>
-        <li class="step done">
+        <li class="step is-done" data-step="2">
           <span class="step-link" aria-hidden="true"><span class="step-link-fill"></span></span>
-          <span class="step-node"><span class="step-circle">۲</span></span>
-          <span class="step-label">اطلاعات</span>
+          <button class="step-target" type="button" data-step-target="2" data-step-url="" aria-label="بازگشت به مرحلهٔ اطلاعات">
+            <span class="step-node"><span class="step-circle">۲</span></span>
+            <span class="step-label">اطلاعات</span>
+          </button>
         </li>
-        <li class="step active" aria-current="step">
+        <li class="step is-current" data-step="3" aria-current="step">
           <span class="step-link" aria-hidden="true"><span class="step-link-fill"></span></span>
-          <span class="step-node"><span class="step-circle">۳</span></span>
-          <span class="step-label">پرداخت</span>
+          <!-- مرحلهٔ جاری قابل کلیک نیست -->
+          <span class="step-target step-target--static">
+            <span class="step-node"><span class="step-circle">۳</span></span>
+            <span class="step-label">پرداخت</span>
+          </span>
         </li>
-        <li class="step">
+        <li class="step" data-step="4">
           <span class="step-link" aria-hidden="true"><span class="step-link-fill"></span></span>
-          <span class="step-node"><span class="step-circle">۴</span></span>
-          <span class="step-label">تأیید</span>
+          <!-- مرحله‌های بعدی هم قابل کلیک نیستند -->
+          <span class="step-target step-target--static">
+            <span class="step-node"><span class="step-circle">۴</span></span>
+            <span class="step-label">تأیید</span>
+          </span>
         </li>
       </ol>
     </nav>
@@ -200,6 +214,9 @@
         <span class="btn-spinner" aria-hidden="true"></span>
       </button>
     </div>
+
+    <!-- اعلام وضعیت برای صفحه‌خوان‌ها (بازگشت از نوار مراحل) -->
+    <p class="sr-only" id="live-region" aria-live="polite"></p>
 
   </main>
 
