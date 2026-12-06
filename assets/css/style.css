@@ -398,6 +398,21 @@ button {
   font-weight: 700;
 }
 
+/* هاور مراحل انجام‌شده، مطابق pay-cloth3 و بدون جابه‌جایی متن */
+.step.done:hover .step-circle {
+  background: linear-gradient(135deg, #7d7aff, #4b4ee0);
+  color: #ffffff;
+  box-shadow: 0 6px 22px rgba(99, 102, 241, 0.5),
+              0 0 0 5px rgba(99, 102, 241, 0.13);
+}
+
+.step.done:hover .step-label {
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
 /* ---------- کامپوننت Card (سبک shadcn) ---------- */
 .card {
   background: linear-gradient(180deg, #121c33, #101829);
