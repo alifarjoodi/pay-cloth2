@@ -36,6 +36,101 @@
   }));
   syncSelection();
 
+  /* ---------- دکمهٔ «برگشت به سبد خرید» — shadcn Button + انیمیشن GSAP ---------- */
+  const animate = hasGsap && !prefersReduced;
+
+  function sheen(button) {
+    if (!animate || !button) return;
+    const el = $('.button__sheen', button);
+    if (!el) return;
+    gsap.fromTo(el, { x: 0, xPercent: 130, skewX: -18 }, { x: 0, xPercent: -260, skewX: -18, duration: 0.9, ease: 'power2.inOut', overwrite: true });
+  }
+
+  function bindBackToCart(button) {
+    if (!button) return;
+
+    const icon = $('.button__icon', button);
+    const label = $('.button__label', button);
+    let navigating = false;
+
+    function arrowTo(x, duration, ease) {
+      if (!animate || !icon) return;
+      gsap.to(icon, { x, duration, ease, overwrite: 'auto' });
+    }
+
+    // هاور: دکمه کمی بزرگ می‌شود و فلش در جهت بازگشت (راست، در RTL) جلو می‌رود.
+    button.addEventListener('mouseenter', () => {
+      if (!animate || navigating) return;
+      gsap.to(button, { scale: 1.03, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
+      arrowTo(4, 0.3, 'power2.out');
+      sheen(button);
+    });
+
+    button.addEventListener('mouseleave', () => {
+      if (!animate || navigating) return;
+      gsap.to(button, { scale: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+      arrowTo(0, 0.35, 'power3.out');
+    });
+
+    // فوکوس با کیبورد هم همان حرکت فلش را نشان می‌دهد.
+    button.addEventListener('focus', () => {
+      if (!animate || navigating) return;
+      arrowTo(4, 0.3, 'power2.out');
+    });
+
+    button.addEventListener('blur', () => {
+      if (!animate || navigating) return;
+      arrowTo(0, 0.35, 'power3.out');
+    });
+
+    button.addEventListener('pointerdown', () => {
+      if (!animate || navigating) return;
+      gsap.to(button, { scale: 0.96, duration: 0.1, ease: 'power2.out', overwrite: 'auto' });
+      arrowTo(8, 0.12, 'power2.out');
+    });
+
+    function goBack() {
+      const cartUrl = button.getAttribute('data-cart-url');
+      if (cartUrl) {
+        window.location.href = cartUrl;
+        return;
+      }
+      if (window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+      // در نمایش مستقل و بدون تاریخچه، دکمه به حالت اول برمی‌گردد.
+      navigating = false;
+      if (animate) {
+        gsap.to(button, { scale: 1, autoAlpha: 1, y: 0, duration: 0.4, ease: 'power3.out', overwrite: 'auto' });
+        gsap.to(label, { x: 0, autoAlpha: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+        gsap.fromTo(icon, { x: 14, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.45, ease: 'back.out(2)', overwrite: 'auto' });
+      }
+    }
+
+    button.addEventListener('click', (event) => {
+      if (navigating) {
+        event.preventDefault();
+        return;
+      }
+      navigating = true;
+
+      if (!animate) {
+        goBack();
+        return;
+      }
+
+      // خروج: فلش در جهت بازگشت می‌رود، سپس کل دکمه بالا محو می‌شود.
+      gsap.timeline({ onComplete: goBack })
+        .to(icon, { x: 18, autoAlpha: 0, duration: 0.24, ease: 'power2.in' }, 0)
+        .to(label, { x: 6, autoAlpha: 0, duration: 0.22, ease: 'power2.in' }, 0.02)
+        .to(button, { scale: 0.94, y: -6, duration: 0.24, ease: 'power2.in' }, 0.04)
+        .to(button, { autoAlpha: 0, duration: 0.2, ease: 'power1.in' }, 0.24);
+    });
+  }
+
+  bindBackToCart($('[data-back-to-cart]'));
+
   /* اگر GSAP در دسترس نیست یا کاربر کاهش انیمیشن را ترجیح می‌دهد: حالت نهایی ثابت */
   if (!hasGsap || prefersReduced) return;
 
@@ -54,9 +149,19 @@
   /* ---------- تایم‌لاین ورود صفحه ---------- */
   const tl = gsap.timeline({ delay: 0.1 });
 
-  tl.from('.site-header .title, .site-header .subtitle', {
-    y: 26, autoAlpha: 0, duration: 0.7, stagger: 0.12,
-  })
+  // دکمهٔ «برگشت به سبد خرید»: از بالا می‌آید و فلشش از سمت راست (جهت بازگشت در RTL) سُر می‌خورد.
+  tl.fromTo('.back-cart',
+    { y: -14, autoAlpha: 0 },
+    { y: 0, autoAlpha: 1, duration: 0.42, ease: 'back.out(1.7)' }
+  )
+    .fromTo('.back-cart .button__icon',
+      { x: 12, autoAlpha: 0 },
+      { x: 0, autoAlpha: 1, duration: 0.45, ease: 'power3.out' },
+      '-=0.3'
+    )
+    .from('.site-header .title, .site-header .subtitle', {
+      y: 26, autoAlpha: 0, duration: 0.7, stagger: 0.12,
+    }, 0)
     /* رسم خط زیر عنوان سربرگ (از راست، در RTL) + ظاهر شدن نقطه‌ی انتهای خط */
     .fromTo('.site-header .separator-fill', {
       scaleX: 0,
