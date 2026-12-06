@@ -13,6 +13,13 @@
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasGsap = typeof window.gsap !== 'undefined';
 
+  /* اعلام وضعیت برای صفحه‌خوان‌ها (بازگشت از نوار مراحل) */
+  const liveRegion = $('#live-region');
+  const announce = (text) => { if (liveRegion) liveRegion.textContent = text; };
+
+  /* تا وقتی مقصد بعدی باز نشده، از چندباره کلیک‌شدن و تداخل انیمیشن‌ها جلوگیری می‌کند. */
+  let leaving = false;
+
   /* ---------- مقداردهی مبالغ (حتی بدون JS هم مقادیر درست در HTML هستند) ---------- */
   $$('[data-count]').forEach((el) => {
     el.textContent = faDigits(Number(el.dataset.count));
@@ -38,6 +45,65 @@
 
   /* ---------- دکمهٔ «برگشت به سبد خرید» — shadcn Button + انیمیشن GSAP ---------- */
   const animate = hasGsap && !prefersReduced;
+
+  /* ---------- خروج از صفحه (مراحل نوار راهنما) ----------
+     ابتدا محتوای صفحه نرم محو می‌شود و بعد به مقصد می‌رویم؛ اگر مرورگر
+     تاریخچه‌ای برای بازگشت نداشته باشد، صفحه به حالت اول برمی‌گردد. */
+  function restorePage() {
+    leaving = false;
+    if (!animate) return;
+    gsap.to('.page > *:not(.sr-only)', {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.4,
+      ease: 'power2.out',
+      clearProps: 'transform',
+    });
+    gsap.to('.button__icon, .button__label', {
+      autoAlpha: 1,
+      x: 0,
+      duration: 0.4,
+      ease: 'power2.out',
+      clearProps: 'transform',
+    });
+  }
+
+  function leavePage(url) {
+    if (leaving) return;
+
+    // اگر مقصدی تعیین نشده و تاریخچه‌ای هم برای بازگشت نیست، انیمیشن خروج اجرا نمی‌شود
+    // تا صفحه بی‌دلیل محو و دوباره ظاهر نشود.
+    if (!url && window.history.length <= 1) {
+      announce('برای بازگشت به مرحله‌های قبل، از صفحهٔ قبلی وارد شوید.');
+      return;
+    }
+
+    leaving = true;
+
+    function go() {
+      if (url) {
+        window.location.href = url;
+      } else if (window.history.length > 1) {
+        window.history.back();
+      }
+      // نگهبان: اگر بازگشت انجام نشد و هنوز در همین صفحه هستیم، ظاهر اولیه برمی‌گردد.
+      window.setTimeout(restorePage, 900);
+    }
+
+    if (!animate) {
+      go();
+      return;
+    }
+
+    gsap.to('.page > *:not(.sr-only)', {
+      y: -12,
+      autoAlpha: 0,
+      duration: 0.26,
+      ease: 'power2.in',
+      stagger: 0.03,
+      onComplete: go,
+    });
+  }
 
   function sheen(button) {
     if (!animate || !button) return;
@@ -101,6 +167,7 @@
       }
       // در نمایش مستقل و بدون تاریخچه، دکمه به حالت اول برمی‌گردد.
       navigating = false;
+      leaving = false;
       if (animate) {
         gsap.to(button, { scale: 1, autoAlpha: 1, y: 0, duration: 0.4, ease: 'power3.out', overwrite: 'auto' });
         gsap.to(label, { x: 0, autoAlpha: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
@@ -109,11 +176,12 @@
     }
 
     button.addEventListener('click', (event) => {
-      if (navigating) {
+      if (navigating || leaving) {
         event.preventDefault();
         return;
       }
       navigating = true;
+      leaving = true;
 
       if (!animate) {
         goBack();
@@ -131,6 +199,30 @@
 
   bindBackToCart($('[data-back-to-cart]'));
 
+  /* ---------- نوار مراحل: مرحله‌های انجام‌شده به صفحهٔ گذشته برمی‌گردند ---------- */
+  function bindStepper() {
+    $$('[data-step-target]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (leaving) return;
+
+        const label = $('.step-label', button);
+        const name = label ? label.textContent.trim() : '';
+        const url = button.getAttribute('data-step-url') || '';
+
+        if (name) announce('بازگشت به مرحلهٔ ' + name);
+        leavePage(url);
+      });
+    });
+  }
+
+  bindStepper();
+
+  /* بازگشت از حافظهٔ مرورگر (bfcache): صفحه را به ظاهر اولیه برمی‌گردانیم. */
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) restorePage();
+  });
+
   /* اگر GSAP در دسترس نیست یا کاربر کاهش انیمیشن را ترجیح می‌دهد: حالت نهایی ثابت */
   if (!hasGsap || prefersReduced) return;
 
@@ -147,6 +239,9 @@
   });
 
   /* ---------- تایم‌لاین ورود صفحه ---------- */
+  // پر شدن خط‌های مراحل با GSAP انجام می‌شود؛ transition روی transform را خاموش می‌کنیم تا با GSAP تداخل نکند.
+  $$('.step-link-fill').forEach((el) => { el.style.transition = 'none'; });
+
   const tl = gsap.timeline({ delay: 0.1 });
 
   // دکمهٔ «برگشت به سبد خرید»: از بالا می‌آید و فلشش از سمت راست (جهت بازگشت در RTL) سُر می‌خورد.
@@ -174,11 +269,13 @@
     }, {
       scale: 1, autoAlpha: 1, duration: 0.45, ease: 'back.out(2.2)',
     }, 0.85)
-    .from('.step-node, .step-label', {
-      y: 20, autoAlpha: 0, duration: 0.55, stagger: 0.09, ease: 'back.out(1.6)',
+    .fromTo('.step-node, .step-label', {
+      y: 18, autoAlpha: 0,
+    }, {
+      y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.08, ease: 'back.out(1.6)',
     }, 0.2)
     /* پر شدن تدریجی خط مراحلِ انجام‌شده (از راست، در RTL) */
-    .fromTo('.step.done .step-link-fill, .step.active .step-link-fill', {
+    .fromTo('.step.is-done .step-link-fill, .step.is-current .step-link-fill', {
       scaleX: 0,
     }, {
       scaleX: 1, duration: 0.55, stagger: 0.14, ease: 'power2.inOut',
@@ -220,7 +317,7 @@
   });
 
   /* ---------- نبض مرحله‌ی فعال ---------- */
-  const activeCircle = $('.step.active .step-circle');
+  const activeCircle = $('.step.is-current .step-circle');
   if (activeCircle) {
     gsap.to(activeCircle, {
       boxShadow: '0 0 0 10px rgba(99,102,241,.08), 0 12px 40px rgba(99,102,241,.6)',

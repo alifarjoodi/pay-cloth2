@@ -28,6 +28,15 @@
   --ring: #6366f1;
   --success: #34d399;
 
+  /* توکن‌های نوار مراحل (هم‌نام با pay-cloth3 تا استایل آن عیناً یکسان بماند) */
+  --primary-light: #6f6cff;
+  --primary-dark: #4144e2;
+  --track: #2f3851;
+  --dot-idle: #222b41;
+  --text-soft: #e5e8ee;
+  --label-focus: #a5b4fc;
+  --step-label-idle: #8691aa; /* همان --muted-foreground در pay-cloth3 */
+
   --radius: 16px;
   --radius-md: 14px;
   --radius-sm: 12px;
@@ -291,8 +300,13 @@ button {
   margin-top: 8px;
 }
 
-/* ---------- نوار مراحل (Stepper) ---------- */
-.stepper ol {
+/* ---------- نوار مراحل (Stepper) — راست‌به‌چپ، با خط‌های اتصال (عیناً از pay-cloth3) ---------- */
+.stepper {
+  position: relative;
+  line-height: 1.6; /* هم‌تراز با line-height بدنهٔ pay-cloth3 */
+}
+
+.stepper__list {
   list-style: none;
   display: flex;
   margin-top: 10px;
@@ -307,14 +321,14 @@ button {
   min-width: 0;
 }
 
-/* خط اتصال به مرحله‌ی قبلی (در RTL سمت راست هر گام) */
+/* خط اتصال به مرحلهٔ قبلی (در RTL، سمت راست هر گام) */
 .step-link {
   position: absolute;
-  top: 27px;
-  left: calc(50% + 26px);
-  width: calc(100% - 52px);
+  top: calc(1.75rem - 1px); /* وسط ردیف دایره‌ها (گرهٔ ۳٫۵rem) */
+  left: calc(50% + 1.75rem);
+  width: calc(100% - 3.5rem);
   height: 2px;
-  background: #1c2740;
+  background: var(--track);
   border-radius: 2px;
   z-index: 0;
   overflow: hidden;
@@ -328,89 +342,130 @@ button {
   position: absolute;
   inset: 0;
   border-radius: 2px;
-  background: linear-gradient(90deg, #4f46e5, #6366f1);
+  background: linear-gradient(90deg, var(--primary-light), var(--primary-dark));
   transform: scaleX(0);
-  transform-origin: right center;
+  transform-origin: right center; /* رسم از راست، در RTL */
+  transition: transform 0.6s ease;
 }
 
 /* فقط پل‌های منتهی به/پس از مراحل انجام‌شده و فعال پر می‌شوند */
-.step.done .step-link-fill,
-.step.active .step-link-fill {
+.step.is-done .step-link-fill,
+.step.is-current .step-link-fill {
   transform: scaleX(1);
 }
 
 .step-node {
   position: relative;
   z-index: 1;
-  width: 100%;
-  height: 56px;
+  height: 3.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.step-circle {
-  width: 38px;
-  height: 38px;
-  border-radius: 9999px;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  font-weight: 700;
-  background: #1b2540;
-  color: #5d6b85;
-  border: 1px solid #263352;
-  transition: all 0.3s ease;
+/* ناحیهٔ کلیک مرحله: دایره و برچسب را با هم دربر می‌گیرد (مرحله‌های انجام‌شده به صفحهٔ قبل برمی‌گردند) */
+.step-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.step.done .step-circle {
-  background: var(--primary);
-  border-color: transparent;
-  color: #fff;
-  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.38);
+button.step-target {
+  cursor: pointer;
 }
 
-.step.active .step-circle {
-  width: 52px;
-  height: 52px;
-  font-size: 17px;
-  background: linear-gradient(160deg, #6e6af8, #4f46e5);
-  border: 2px solid rgba(165, 180, 252, 0.65);
-  color: #fff;
-  box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.14),
-              0 10px 30px rgba(99, 102, 241, 0.45);
-}
-
-.step-label {
-  margin-top: 8px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #5d6b85;
-  white-space: nowrap;
-}
-
-.step.done .step-label {
-  color: #b6c2d9;
-}
-
-.step.active .step-label {
-  color: #fff;
-  font-weight: 700;
-}
-
-/* هاور مراحل انجام‌شده، مطابق pay-cloth3 و بدون جابه‌جایی متن */
-.step.done:hover .step-circle {
+/* حالت هاور/فوکوس فقط با رنگ، سایه و زیرخط نشان داده می‌شود؛
+   هیچ transform ای روی متن اعمال نمی‌شود تا نوشته‌ها جابه‌جا/تار نشوند. */
+button.step-target:hover .step-circle,
+button.step-target:focus-visible .step-circle {
   background: linear-gradient(135deg, #7d7aff, #4b4ee0);
   color: #ffffff;
   box-shadow: 0 6px 22px rgba(99, 102, 241, 0.5),
               0 0 0 5px rgba(99, 102, 241, 0.13);
 }
 
-.step.done:hover .step-label {
+button.step-target:hover .step-label,
+button.step-target:focus-visible .step-label {
   color: #ffffff;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
+}
+
+button.step-target:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 6px;
+}
+
+button.step-target:active .step-circle {
+  filter: brightness(0.94);
+}
+
+/* مرحلهٔ جاری و مراحل بعدی (غیرقابل کلیک) */
+.step-target--static {
+  cursor: default;
+}
+
+.step-circle {
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  width: 2.375rem; /* 38px */
+  height: 2.375rem;
+  border-radius: 9999px;
+  background-color: var(--dot-idle);
+  color: #c9cfda;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: all 0.3s ease;
+}
+
+.step.is-done .step-circle {
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.38);
+}
+
+.step.is-current .step-circle {
+  width: 3.25rem; /* 52px — دایرهٔ بزرگ‌تر برای مرحلهٔ فعال */
+  height: 3.25rem;
+  font-size: 1.0625rem;
+  background: linear-gradient(160deg, #6e6af8, var(--primary-dark));
+  border: 2px solid rgba(165, 180, 252, 0.65);
+  color: #ffffff;
+  box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.14),
+              0 10px 30px rgba(99, 102, 241, 0.45);
+}
+
+.step-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--step-label-idle);
+  white-space: nowrap;
+}
+
+.step.is-done .step-label {
+  color: var(--text-soft);
+}
+
+.step.is-current .step-label {
+  color: #ffffff;
+  font-weight: 700;
 }
 
 /* ---------- کامپوننت Card (سبک shadcn) ---------- */
@@ -851,9 +906,12 @@ button {
     width: 40px;
     height: 40px;
   }
+}
 
+/* نوار مراحل در صفحه‌های کوچک — هم‌اندازهٔ pay-cloth3 */
+@media (max-width: 24rem) {
   .step-label {
-    font-size: 11px;
+    font-size: 0.8125rem;
   }
 }
 
